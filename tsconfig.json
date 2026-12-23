@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
-    "target": "es5",
-    "module": "amd",
-    "moduleResolution": "node",
+    "target": "es2017",
+    "strict": false,
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "declaration": true,
     "esModuleInterop": true,
@@ -11,7 +12,8 @@
     "allowJs": true,
     "lib": ["es6", "dom", "es2017"],
     "skipLibCheck": true,
-    "outDir": "dist"
+    "outDir": "dist",
+    "rootDir": "./src"
   },
   "include": ["src"]
 }
