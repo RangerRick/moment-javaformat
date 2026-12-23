@@ -48,16 +48,18 @@ if (typeof window !== "undefined" && window?.moment) {
   try {
     const moment = require("moment-timezone");
     window.moment = register(moment, false);
-  } catch {
+  } catch (error) {
     console.warn(
       "Failed to load moment-timezone. Attempting fallback to moment.",
+      error,
     );
     try {
       const moment = require("moment");
       window.moment = register(moment, false);
-    } catch {
+    } catch (fallbackError) {
       console.warn(
         "Failed to load moment.  User will have to manually register.",
+        fallbackError,
       );
     }
   }

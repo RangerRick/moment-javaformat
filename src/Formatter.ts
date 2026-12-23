@@ -34,7 +34,7 @@ export const findAbbreviationForOffset = (offset: number): string | null => {
 
 export const getDescriptionForAbbreviation = (abbr: string): string | null => {
   const descriptions = abbreviations as Record<string, string>;
-  if (descriptions[abbr]) {
+  if (Object.prototype.hasOwnProperty.call(descriptions, abbr)) {
     return descriptions[abbr];
   }
 

@@ -355,7 +355,7 @@ const javaToMoment: Record<string, Translation> = {
   zzzz: (moment: Moment) => {
     const info = guessZoneInfo(moment);
 
-    if (info) {
+    if (info?.description) {
       return info.description;
     }
     return "GMT" + moment.format("Z");
@@ -363,7 +363,7 @@ const javaToMoment: Record<string, Translation> = {
   zzzzz: (moment: Moment) => {
     const info = guessZoneInfo(moment);
 
-    if (info) {
+    if (info?.description) {
       return info.description;
     }
     return "GMT" + moment.format("Z");
@@ -371,7 +371,7 @@ const javaToMoment: Record<string, Translation> = {
   zzzzzz: (moment: Moment) => {
     const info = guessZoneInfo(moment);
 
-    if (info) {
+    if (info?.description) {
       return info.description;
     }
     return "GMT" + moment.format("Z");
@@ -435,7 +435,7 @@ export default class SimpleDateFormat extends Formatter {
     };
 
     const append = (value: string) => {
-      if (ret[ret.length - 1] instanceof Token) {
+      if (ret.length === 0 || ret[ret.length - 1] instanceof Token) {
         ret.push(value);
       } else {
         ret[ret.length - 1] += value;
@@ -562,7 +562,13 @@ export default class SimpleDateFormat extends Formatter {
           );
         } else {
           if (typeof translation === "function") {
-            ret.push(translation(moment, partString) || "");
+            const result = translation(moment, partString);
+            if (result === null) {
+              throw new Error(
+                `'${partString}' cannot be converted to a moment format token; no value`,
+              );
+            }
+            ret.push(result);
           } else {
             ret.push(moment.format(translation));
           }
