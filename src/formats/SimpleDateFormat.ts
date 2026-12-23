@@ -8,6 +8,7 @@ declare type Moment = any;
 import {
   Formatter,
   Token,
+  type Translation,
   getDescriptionForAbbreviation,
   getZoneForDateTime,
   toAbsString,
@@ -56,7 +57,7 @@ const guessZoneInfo = (moment: Moment) => {
   return null;
 };
 
-const javaToMoment = {
+const javaToMoment: Record<string, Translation> = {
   // Era designator
   G: eraFormatter,
   GG: eraFormatter,
@@ -354,7 +355,7 @@ const javaToMoment = {
   zzzz: (moment: Moment) => {
     const info = guessZoneInfo(moment);
 
-    if (info) {
+    if (info?.description) {
       return info.description;
     }
     return "GMT" + moment.format("Z");
@@ -362,7 +363,7 @@ const javaToMoment = {
   zzzzz: (moment: Moment) => {
     const info = guessZoneInfo(moment);
 
-    if (info) {
+    if (info?.description) {
       return info.description;
     }
     return "GMT" + moment.format("Z");
@@ -370,7 +371,7 @@ const javaToMoment = {
   zzzzzz: (moment: Moment) => {
     const info = guessZoneInfo(moment);
 
-    if (info) {
+    if (info?.description) {
       return info.description;
     }
     return "GMT" + moment.format("Z");
@@ -407,15 +408,15 @@ const javaToMoment = {
 
 export default class SimpleDateFormat extends Formatter {
   tokenize(pattern: string): Array<Token | string> {
-    const ret = [];
+    const ret: Array<Token | string> = [];
     const length = pattern.length;
 
     let inQuote = false;
     let count = 0;
-    let lastTag = null;
-    let tmpBuffer = null;
+    let lastTag = "";
+    let tmpBuffer = "";
 
-    const encode = (tag, length) => {
+    const encode = (tag: string, length: number) => {
       const translate = javaToMoment[tag];
       if (translate === null) {
         throw new Error(
@@ -434,7 +435,7 @@ export default class SimpleDateFormat extends Formatter {
     };
 
     const append = (value: string) => {
-      if (ret[ret.length - 1] instanceof Token) {
+      if (ret.length === 0 || ret[ret.length - 1] instanceof Token) {
         ret.push(value);
       } else {
         ret[ret.length - 1] += value;
@@ -452,7 +453,7 @@ export default class SimpleDateFormat extends Formatter {
             i++;
             if (count != 0) {
               encode(lastTag, count);
-              lastTag = null;
+              lastTag = "";
               count = 0;
             }
             if (inQuote) {
@@ -467,7 +468,7 @@ export default class SimpleDateFormat extends Formatter {
         if (!inQuote) {
           if (count !== 0) {
             encode(lastTag, count);
-            lastTag = null;
+            lastTag = "";
             count = 0;
           }
           tmpBuffer = "";
@@ -488,7 +489,7 @@ export default class SimpleDateFormat extends Formatter {
       if (!c.match(matchReserved)) {
         if (count !== 0) {
           encode(lastTag, count);
-          lastTag = null;
+          lastTag = "";
           count = 0;
         }
 
@@ -519,7 +520,7 @@ export default class SimpleDateFormat extends Formatter {
         throw new Error(`Illegal pattern character '${c}'`);
       }
 
-      if (lastTag === null || lastTag === c) {
+      if (lastTag === "" || lastTag === c) {
         lastTag = c;
         count++;
         continue;
@@ -549,19 +550,25 @@ export default class SimpleDateFormat extends Formatter {
    */
   format(moment: Moment, formatString: string): string {
     const parts = this.tokenize(formatString);
-    const ret = [];
+    const ret: string[] = [];
 
     for (const part of parts) {
       if (part instanceof Token) {
         const partString = part.toString();
         const translation = javaToMoment[partString];
-        if (translation === undefined) {
+        if (translation === undefined || translation === null) {
           throw new Error(
             `'${partString}' cannot be converted to a moment format token; unknown token`,
           );
         } else {
           if (typeof translation === "function") {
-            ret.push(translation(moment, partString));
+            const result = translation(moment, partString);
+            if (result === null) {
+              throw new Error(
+                `'${partString}' cannot be converted to a moment format token; no value`,
+              );
+            }
+            ret.push(result);
           } else {
             ret.push(moment.format(translation));
           }

@@ -21,7 +21,7 @@ export default defineConfig([
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   eslintPluginPrettierRecommended,
-  noBarrelFiles.flat,
+  noBarrelFiles.configs["flat/recommended"],
   {
     rules: {
       "@typescript-eslint/ban-ts-ignore": "off",

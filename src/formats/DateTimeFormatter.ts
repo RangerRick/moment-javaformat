@@ -8,6 +8,7 @@ declare type Moment = any;
 import {
   Formatter,
   Token,
+  type Translation,
   toAbsString,
   zeroPad,
   getDescriptionForAbbreviation,
@@ -28,7 +29,7 @@ const findAbbreviation = (moment: Moment) => {
   return defaultAbbr;
 };
 
-const javaToMoment = {
+const javaToMoment: Record<string, Translation> = {
   // era
   G: adConverter,
   GG: adConverter,
@@ -285,7 +286,7 @@ const javaToMoment = {
     if (moment.utcOffset() === 0) {
       return "Z";
     }
-    const tz = moment.tz();
+    const tz = moment.tz?.();
     if (tz && tz.length > 0) {
       return tz;
     }
@@ -329,7 +330,7 @@ const javaToMoment = {
     }
     const abbr = findAbbreviation(moment);
     if (abbr) {
-      return getDescriptionForAbbreviation(abbr);
+      return getDescriptionForAbbreviation(abbr) || moment.format("Z");
     }
 
     return moment.format("Z");
@@ -462,12 +463,15 @@ export class PaddedToken extends Token {
   }
 }
 
+const pad = (token: Token, text: string): string =>
+  token instanceof PaddedToken ? token.format(text) : text;
+
 export default class DateTimeFormatter extends Formatter {
   tokenize(formatString: string): Array<Token | string> {
     let padNextWidth = 0;
     let padNextChar = " ";
 
-    const ret = [];
+    const ret: Array<Token | string> = [];
 
     for (let pos = 0; pos < formatString.length; pos++) {
       let cur = formatString.charAt(pos);
@@ -559,7 +563,7 @@ export default class DateTimeFormatter extends Formatter {
         if (str.length == 0) {
           ret.push("'");
         } else {
-          ret.push(str.replace("''", "'"));
+          ret.push(str.replace(/''/g, "'"));
         }
       } else if (cur === "[") {
         throw new Error(`Optional patterns are not supported: ${cur}`);
@@ -568,7 +572,7 @@ export default class DateTimeFormatter extends Formatter {
       } else if (cur === "{" || cur === "}" || cur === "#") {
         throw new Error(`Pattern includes reserved character: '${cur}'`);
       } else {
-        if (ret[ret.length - 1] instanceof Token) {
+        if (ret.length === 0 || ret[ret.length - 1] instanceof Token) {
           ret.push(cur);
         } else {
           ret[ret.length - 1] += cur;
@@ -586,14 +590,14 @@ export default class DateTimeFormatter extends Formatter {
    */
   format(moment: Moment, formatString: string): string {
     const parts = this.tokenize(formatString);
-    const ret = [];
+    const ret: string[] = [];
 
     for (const part of parts) {
       if (part instanceof Token) {
         const partString = part.toString();
         const translation = javaToMoment[partString];
 
-        if (translation === undefined) {
+        if (translation === undefined || translation === null) {
           const err = new Error(
             `'${partString}' cannot be converted to a moment format token; bailing`,
           );
@@ -609,9 +613,9 @@ export default class DateTimeFormatter extends Formatter {
               //          console.error(err.message);
               throw err;
             }
-            ret.push(result);
+            ret.push(pad(part, result));
           } else {
-            ret.push(moment.format(translation));
+            ret.push(pad(part, moment.format(translation)));
           }
         }
       } else {
