@@ -8,6 +8,7 @@ declare type Moment = any;
 import {
   Formatter,
   Token,
+  type Translation,
   toAbsString,
   zeroPad,
   getDescriptionForAbbreviation,
@@ -28,7 +29,7 @@ const findAbbreviation = (moment: Moment) => {
   return defaultAbbr;
 };
 
-const javaToMoment = {
+const javaToMoment: Record<string, Translation> = {
   // era
   G: adConverter,
   GG: adConverter,
@@ -467,7 +468,7 @@ export default class DateTimeFormatter extends Formatter {
     let padNextWidth = 0;
     let padNextChar = " ";
 
-    const ret = [];
+    const ret: Array<Token | string> = [];
 
     for (let pos = 0; pos < formatString.length; pos++) {
       let cur = formatString.charAt(pos);
@@ -586,7 +587,7 @@ export default class DateTimeFormatter extends Formatter {
    */
   format(moment: Moment, formatString: string): string {
     const parts = this.tokenize(formatString);
-    const ret = [];
+    const ret: string[] = [];
 
     for (const part of parts) {
       if (part instanceof Token) {

@@ -63,6 +63,7 @@ if (typeof window !== "undefined" && window?.moment) {
   }
 }
 
+/** @type {any} */
 let m = undefined;
 if (typeof window !== "undefined") {
   m = window.moment;

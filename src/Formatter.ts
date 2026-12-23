@@ -5,7 +5,7 @@ declare type Moment = any;
 //import { Moment } from 'moment-timezone';
 import { abbreviations, offsets } from "./abbreviations";
 
-const offsetMappings = {};
+const offsetMappings: Record<number, string> = {};
 
 export const findAbbreviationForOffset = (offset: number): string | null => {
   if (!moment.tz) {
@@ -16,12 +16,12 @@ export const findAbbreviationForOffset = (offset: number): string | null => {
   const short = tz ? moment.tz(tz).format("z") : null;
   //  console.log('guessed=', short);
 
-  const matches = offsets[String(offset)];
+  const matches = (offsets as Record<string, string[]>)[String(offset)];
 
   if (matches) {
     // check if the current browser zone matches our offset mapping
     // and if so, shortcut to that abbreviation
-    if (matches.indexOf(short) >= 0) {
+    if (short && matches.indexOf(short) >= 0) {
       return short;
     } else {
       // otherwise, return the first/primary abbreviation in the offset mapping
@@ -33,8 +33,9 @@ export const findAbbreviationForOffset = (offset: number): string | null => {
 };
 
 export const getDescriptionForAbbreviation = (abbr: string): string | null => {
-  if (abbreviations[abbr]) {
-    return abbreviations[abbr];
+  const descriptions = abbreviations as Record<string, string>;
+  if (descriptions[abbr]) {
+    return descriptions[abbr];
   }
 
   return null;
@@ -73,6 +74,9 @@ export const zeroPad = (input: string | number, length: number): string => {
     (abs !== input ? "-" : "") + ("0".repeat(length) + abs).substr(0 - length)
   );
 };
+
+export type Translation =
+  string | null | ((moment: Moment, token: string) => string | null);
 
 export class Token {
   public token: string;
