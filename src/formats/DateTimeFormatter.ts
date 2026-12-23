@@ -286,7 +286,7 @@ const javaToMoment: Record<string, Translation> = {
     if (moment.utcOffset() === 0) {
       return "Z";
     }
-    const tz = moment.tz();
+    const tz = moment.tz?.();
     if (tz && tz.length > 0) {
       return tz;
     }
@@ -597,7 +597,7 @@ export default class DateTimeFormatter extends Formatter {
         const partString = part.toString();
         const translation = javaToMoment[partString];
 
-        if (translation === undefined) {
+        if (translation === undefined || translation === null) {
           const err = new Error(
             `'${partString}' cannot be converted to a moment format token; bailing`,
           );

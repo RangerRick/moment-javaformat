@@ -41,4 +41,16 @@ describe("pad modifier", () => {
   test("DateTimeFormatter pads the next field", () => {
     expect(dtf.format(midnight, "ppH")).toBe(" 0");
   });
+
+  test("DateTimeFormatter rejects a value wider than the pad", () => {
+    const afternoon = midnight.clone().hour(13);
+    expect(() => dtf.format(afternoon, "pH")).toThrow("exceeds pad width of 1");
+  });
+});
+
+describe("without moment-timezone", () => {
+  test("DateTimeFormatter VV falls back to the offset", () => {
+    const plain = { utcOffset: () => 60, format: () => "+01:00" };
+    expect(dtf.format(plain, "VV")).toBe("+01:00");
+  });
 });
